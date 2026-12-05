@@ -5,7 +5,11 @@ This project is not versioned; history is grouped by month.
 
 ## [Unreleased]
 
+### Fixed
+- POS ingest no longer rejects zero-total orders with no items (`data.items` is `present_if`, may be empty) or shifts with no user (`data.user_uuid` nullable). The rejected orders made the platform's daily order count 1–6 lower than the POS day summary. See `docs/dev/integrations/pos.md`.
+
 ### Added
+- POS ingest accepts `audit_log`, `revenue`, `revenue_type` and `product_group` documents and keeps them in the new `wh_documents` table (`RawDocumentHandler`); they were rejected as an unknown type. Deploy needs `migrate`. See `docs/dev/integrations/pos.md`.
 - Shared docs theme check: `scripts/docs-theme.sh` (verify / lock / pull) and `docs/.vitepress/theme.lock` keep the theme identical across the POS, website and platform docs; `docs-check.sh` fails when they differ. The style guide explains how to run the three sites together.
 - Consolidated documentation into a single VitePress 1.6.4 site in `docs/` (Arabic default at `/`, English developer docs under `/dev/`), added `AGENTS.md`, `CLAUDE.md`, `.workspace/`, `scripts/docs-check.sh`, and `.github/workflows/docs-check.yml`.
 - Arabic user and admin guide (start, guide with the 10 reports, filters and periods, AI analyst, admin pages, POS how-to) and the shared docs theme copied unchanged from the POS repo; public build (`npm run build:public`) leaves out `/dev/`.
