@@ -59,6 +59,7 @@ Warehouse parent tables share `(id, organization_id, branch_id, uuid, source_ver
 | `wh_stocktaking_items` | Stock count lines | `stocktaking_uuid`, `product_uuid`, `stock_quantity`, `real_quantity`, `price`, `total` |
 | `wh_inventory_days` | Day-close inventory marker | `business_date` |
 | `wh_inventory_day_rows` | Per-product daily stock ledger | `inventory_day_uuid`, `business_date`, `product_uuid`, `start_qty`, `incoming_qty`, `sales_qty`, `return_sales_qty`, `waste_qty`, `end_qty` |
+| `wh_documents` | Raw POS documents without their own table (`audit_log`, `revenue`, `revenue_type`, `product_group`) | `doc_type`, `uuid`, `source_version`, `business_date`, `data` (JSON) |
 | `wh_day_summaries` | POS day checksum | `orders_count`, `completed_count`, `net_total`, `discount_total`, `cogs_total`, `expenses_total`, `waste_total` |
 | `dim_products` | POS products | `name`, `product_ref`, `category_uuid`, `type`, `unit`, `price`, `cost`, `legacy` |
 | `dim_recipes` | Bill of materials (`quantity 14,4`) | `product_uuid`, `component_uuid`, `quantity`, `source_version` |

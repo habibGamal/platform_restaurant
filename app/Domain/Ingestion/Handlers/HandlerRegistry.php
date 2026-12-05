@@ -28,6 +28,10 @@ class HandlerRegistry implements DocumentHandlerRegistry
         'supplier',
         'expense_type',
         'staff',
+        'audit_log',
+        'revenue',
+        'revenue_type',
+        'product_group',
     ];
 
     /**
@@ -71,6 +75,10 @@ class HandlerRegistry implements DocumentHandlerRegistry
             new SupplierHandler,
             new ExpenseTypeHandler,
             new StaffHandler,
+            new RawDocumentHandler('audit_log'),
+            new RawDocumentHandler('revenue'),
+            new RawDocumentHandler('revenue_type'),
+            new RawDocumentHandler('product_group'),
         ];
     }
 

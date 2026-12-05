@@ -29,6 +29,10 @@ class DocumentRules
         'supplier',
         'expense_type',
         'staff',
+        'audit_log',
+        'revenue',
+        'revenue_type',
+        'product_group',
     ];
 
     /**
@@ -95,7 +99,9 @@ class DocumentRules
                     'nullable',
                     'regex:'.self::DECIMAL_REGEX,
                 ],
-                'data.items' => ['required_if:op,upsert', 'array'],
+                // A completed order may have no lines (for example a zero-total
+                // order closed by the cashier); the POS still counts it.
+                'data.items' => ['present_if:op,upsert', 'array'],
                 'data.items.*.uuid' => ['required_if:op,upsert', 'string'],
                 'data.items.*.product_uuid' => ['required_if:op,upsert', 'string'],
                 'data.items.*.product_ref' => ['nullable', 'string'],
@@ -128,7 +134,8 @@ class DocumentRules
             ],
             'shift' => [
                 'data.business_date' => ['required_if:op,upsert', 'date_format:Y-m-d'],
-                'data.user_uuid' => ['required_if:op,upsert', 'string'],
+                // Shifts imported from older systems may have no user.
+                'data.user_uuid' => ['nullable', 'string'],
                 'data.start_at' => ['required_if:op,upsert', 'date'],
                 'data.end_at' => ['nullable', 'date'],
                 'data.start_cash' => ['required_if:op,upsert', 'regex:'.self::DECIMAL_REGEX],
@@ -229,6 +236,18 @@ class DocumentRules
             'staff' => [
                 'data.name' => ['required_if:op,upsert', 'string'],
                 'data.role' => ['required_if:op,upsert', 'string'],
+            ],
+            // Stored raw in wh_documents; reports do not read them yet.
+            'audit_log' => [
+                'data.business_date' => ['nullable', 'date_format:Y-m-d'],
+                'data.action' => ['required_if:op,upsert', 'string'],
+            ],
+            'revenue' => [
+                'data.business_date' => ['nullable', 'date_format:Y-m-d'],
+                'data.amount' => ['required_if:op,upsert', 'regex:'.self::DECIMAL_REGEX],
+            ],
+            'revenue_type', 'product_group' => [
+                'data.name' => ['required_if:op,upsert', 'string'],
             ],
             default => throw new InvalidArgumentException("Unsupported document type: {$type}"),
         };

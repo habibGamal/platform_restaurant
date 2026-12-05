@@ -173,7 +173,7 @@ Validation failures on individual documents reject **only that document** (recor
 
 | Field | Rule | Notes |
 |---|---|---|
-| `type` | `required \| string \| in:DocumentRules::TYPES` | One of the 16 types below |
+| `type` | `required \| string \| in:DocumentRules::TYPES` | One of the 20 types below |
 | `uuid` | `required \| string \| size:36` | Document UUID string (36 chars) |
 | `version` | `required \| integer \| min:1` | Monotonic POS outbox sequence; platform skips if `stored source_version >= version` |
 | `op` | `required \| string \| in:upsert,delete` | `delete` soft-deletes existing warehouse/dimension rows (`deleted_at = now()`) |
@@ -186,7 +186,7 @@ All numeric monetary/quantity fields are strings validated against `DocumentRule
 
 ---
 
-## 6. All 16 Document Types (`DocumentRules::typeRules()`)
+## 6. All 20 Document Types (`DocumentRules::typeRules()`)
 
 > [!NOTE]
 > Categorical strings (`order.type`, `order.status`, `product.type`, `expense_type.category`, `staff.role`) are validated as `'string'` at ingest rather than strict enum `Rule::in(...)` so new POS values do not break batch ingestion.
@@ -206,7 +206,7 @@ All numeric monetary/quantity fields are strings validated against `DocumentRule
 - `data.region`: `nullable | string`
 - `data.sub_total`, `discount`, `tax`, `service`, `total`, `profit`: `required_if:op,upsert | regex:DECIMAL_REGEX`
 - `data.web_pos_diff`: `exclude_unless:op,upsert | required_if:data.type,web_delivery,web_takeaway | nullable | regex:DECIMAL_REGEX`
-- `data.items`: `required_if:op,upsert | array`
+- `data.items`: `present_if:op,upsert | array`; may be empty (a zero-total order the cashier completed with no lines still counts in the POS `completed_count`)
   - `*.uuid`, `*.product_uuid`: `required_if:op,upsert | string`
   - `*.product_ref`, `*.item_discount_type`: `nullable | string`
   - `*.quantity`, `*.price`, `*.unit_cost`, `*.item_discount`, `*.total`: `required_if:op,upsert | regex:DECIMAL_REGEX`
@@ -228,7 +228,7 @@ All numeric monetary/quantity fields are strings validated against `DocumentRule
 
 ### 3. `shift`
 - `data.business_date`: `required_if:op,upsert | date_format:Y-m-d`
-- `data.user_uuid`: `required_if:op,upsert | string`
+- `data.user_uuid`: `nullable | string` (shifts imported from older systems have no user)
 - `data.start_at`: `required_if:op,upsert | date`
 - `data.end_at`: `nullable | date`
 - `data.start_cash`: `required_if:op,upsert | regex:DECIMAL_REGEX`
@@ -296,3 +296,9 @@ All numeric monetary/quantity fields are strings validated against `DocumentRule
 ### 16. `staff`
 - `data.name`: `required_if:op,upsert | string`
 - `data.role`: `required_if:op,upsert | string`
+
+### 17–20. `audit_log`, `revenue`, `revenue_type`, `product_group`
+Stored as-is in `wh_documents` (`doc_type`, `uuid`, `source_version`, nullable `business_date`, JSON `data`) by `RawDocumentHandler`, with the usual version guard. Reports and aggregates do not read them yet, and they never mark a business date dirty. Before they were accepted, the platform rejected them with «The selected type is invalid.» and the POS retried them until they failed.
+- `audit_log`: `data.business_date` `nullable | date_format:Y-m-d`; `data.action` `required_if:op,upsert | string`
+- `revenue`: `data.business_date` `nullable | date_format:Y-m-d`; `data.amount` `required_if:op,upsert | regex:DECIMAL_REGEX`
+- `revenue_type`, `product_group`: `data.name` `required_if:op,upsert | string`

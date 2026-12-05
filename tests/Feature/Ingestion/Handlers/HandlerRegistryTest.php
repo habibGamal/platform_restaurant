@@ -18,7 +18,7 @@ class HandlerRegistryTest extends TestCase
         $this->registry = new HandlerRegistry;
     }
 
-    public function test_all_16_types_are_registered(): void
+    public function test_all_20_types_are_registered(): void
     {
         $expectedTypes = [
             'order',
@@ -37,10 +37,14 @@ class HandlerRegistryTest extends TestCase
             'supplier',
             'expense_type',
             'staff',
+            'audit_log',
+            'revenue',
+            'revenue_type',
+            'product_group',
         ];
 
         $this->assertSame($expectedTypes, $this->registry->types());
-        $this->assertCount(16, $this->registry->types());
+        $this->assertCount(20, $this->registry->types());
 
         foreach ($expectedTypes as $type) {
             $handler = $this->registry->for($type);
@@ -64,6 +68,6 @@ class HandlerRegistryTest extends TestCase
 
         $this->assertInstanceOf(HandlerRegistry::class, $registry1);
         $this->assertSame($registry1, $registry2);
-        $this->assertCount(16, $registry1->types());
+        $this->assertCount(20, $registry1->types());
     }
 }
